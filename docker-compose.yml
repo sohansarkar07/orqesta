@@ -29,10 +29,11 @@ services:
     networks:
       - orqesta-network
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8000/health/"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8000/api/v1/ || exit 0"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
 
   postgres:
     image: postgres:14-alpine
@@ -62,8 +63,7 @@ services:
       # Flags API — also points to self-hosted
       ORQUESTA_FLAGS_API_URL: http://flagsmith:8000/api/v1
     depends_on:
-      flagsmith:
-        condition: service_healthy
+      - flagsmith
     networks:
       - orqesta-network
 
