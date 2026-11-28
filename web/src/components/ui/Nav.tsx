@@ -114,6 +114,17 @@ export function Nav() {
                   onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(76,175,80,0.08)'; }}
                 >Get MCP Bundle</button>
               </Link>
+              <Link to="/vscode">
+                <button style={{
+                  padding: '6px 12px', fontSize: '12px', fontWeight: 500,
+                  color: '#007ACC', background: 'rgba(0,122,204,0.08)',
+                  border: '1px solid rgba(0,122,204,0.2)', borderRadius: '6px',
+                  cursor: 'pointer', transition: 'all 0.15s ease', fontFamily: 'inherit',
+                }}
+                  onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(0,122,204,0.14)'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(0,122,204,0.08)'; }}
+                >VS Code Extension</button>
+              </Link>
               <Link to="/app">
                 <button style={{
                   padding: '6px 14px', fontSize: '12px', fontWeight: 500,
@@ -179,6 +190,10 @@ export function Nav() {
               <Link to="/mcp" onClick={() => setMenuOpen(false)}
                 style={{ padding: '12px 8px', fontSize: '15px', color: '#4A7C59', borderRadius: '6px', display: 'block' }}>
                 Get MCP Bundle
+              </Link>
+              <Link to="/vscode" onClick={() => setMenuOpen(false)}
+                style={{ padding: '12px 8px', fontSize: '15px', color: '#007ACC', borderRadius: '6px', display: 'block' }}>
+                VS Code Extension
               </Link>
               <Link to="/app" onClick={() => setMenuOpen(false)}>
                 <button style={{ width: '100%', marginTop: '8px', padding: '12px', fontSize: '14px', fontWeight: 500, color: 'white', background: 'var(--ink-900)', border: 'none', borderRadius: '8px', cursor: 'pointer', fontFamily: 'inherit' }}>

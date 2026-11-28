@@ -12,6 +12,14 @@ function XIcon() {
   );
 }
 
+function VSCodeIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 100 100" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+      <path d="M74.9 4.9L50 31.6 25 9.3 4.9 19.1v61.8L25 90.7l25-22.3 25 22.3 20.1-9.8V19.1L74.9 4.9zm0 69.8L50 54.1 25.1 74.7V25.3L50 45.9l24.9-20.6v49.4z"/>
+    </svg>
+  );
+}
+
 /* ─── Token strip ─────────────────────────────────────────────────────────── */
 function TokenStrip() {
   const tokens = [
@@ -20,6 +28,9 @@ function TokenStrip() {
     'Stale-Plan Protection',
     'Configuration Forensics',
     'Policy Linting',
+    'Audience Guard',
+    'Identity Evaluation',
+    'MCP Server',
     'CI-Ready Exit Codes',
   ];
   return (
@@ -111,6 +122,12 @@ function Hero() {
           <Link to="/app">
             <Button variant="primary" size="lg" style={{ fontSize: '15px', padding: '14px 32px' }}>
               Launch Dashboard
+            </Button>
+          </Link>
+          <Link to="/vscode">
+            <Button variant="secondary" size="lg" style={{ fontSize: '15px', padding: '14px 24px', gap: '10px', background: '#007ACC', color: 'white', border: 'none' }}>
+              <VSCodeIcon />
+              VS Code Extension
             </Button>
           </Link>
           <a href="https://github.com/sohansarkar07/orqesta" target="_blank" rel="noopener noreferrer">
@@ -260,7 +277,7 @@ function Features() {
             What it does
           </p>
           <h2 style={{ fontSize: 'clamp(28px, 4vw, 44px)', fontWeight: 500 }}>
-            Three connected capabilities
+            Five connected capabilities
           </h2>
         </div>
 
@@ -286,6 +303,20 @@ function Features() {
             command="orqesta lint Production --policy ./orqesta-policy.yml"
             accent="var(--forest)"
           />
+          <FeatureCard
+            number="04"
+            title="Audience Guard & Identity Evaluation"
+            description="Detect when multivariate flag changes could affect user exposure. Compare allocation percentages between environments, or evaluate synthetic identities to catch enablement regressions before deployment."
+            command="orqesta guard Staging Production"
+            accent="#7A6B4A"
+          />
+          <FeatureCard
+            number="05"
+            title="MCP Server for AI Clients"
+            description="Connect Claude Desktop, Cursor, Kiro, or VS Code directly to Orqesta. AI agents can compare environments, run policy checks, and inspect audit logs as part of a conversation."
+            command="node dist/src/mcp/server.js"
+            accent="#6B5B95"
+          />
           {/* Cover Gemini watermark bottom-right */}
           <div style={{
             position: 'absolute',
@@ -296,6 +327,181 @@ function Features() {
             background: '#0d1a10',
             pointerEvents: 'none',
           }} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── VS Code Extension callout ───────────────────────────────────────────── */
+function VSCodeExtensionSection() {
+  return (
+    <section style={{
+      padding: '80px 0',
+      background: 'var(--white)',
+      borderTop: 'var(--border)',
+      borderBottom: 'var(--border)',
+    }}>
+      <div className="container">
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          gap: '64px',
+          alignItems: 'start',
+        }} className="vscode-grid">
+
+          {/* Left — text + setup steps */}
+          <div>
+            <div style={{
+              display: 'inline-flex', alignItems: 'center', gap: '8px',
+              background: '#E8F0FE', border: '1px solid #B8D0F8',
+              borderRadius: '100px', padding: '5px 16px', marginBottom: '20px',
+            }}>
+              <span style={{ fontSize: '11px', fontWeight: 600, color: '#1565C0', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                VS Code Extension — v0.1.0
+              </span>
+            </div>
+
+            <h2 style={{
+              fontSize: 'clamp(26px, 3.5vw, 40px)',
+              fontWeight: 500,
+              color: 'var(--ink-900)',
+              lineHeight: 1.1,
+              marginBottom: '16px',
+            }}>
+              Orqesta inside your<br />
+              <em style={{ fontStyle: 'italic', color: '#007ACC' }}>editor.</em>
+            </h2>
+            <p style={{ fontSize: '15px', color: 'var(--ink-500)', lineHeight: 1.65, maxWidth: '420px', marginBottom: '28px' }}>
+              Browse flags, detect drift, enforce policy, and review release readiness
+              without leaving VS Code.
+            </p>
+
+            {/* CTA buttons */}
+            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '40px' }}>
+              <Link to="/vscode">
+                <button style={{
+                  display: 'flex', alignItems: 'center', gap: '8px',
+                  padding: '12px 24px', fontSize: '14px', fontWeight: 500,
+                  color: 'white', background: '#007ACC',
+                  border: 'none', borderRadius: '8px', cursor: 'pointer',
+                  fontFamily: 'inherit', transition: 'all 0.15s',
+                }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = '#005F9E'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = '#007ACC'; e.currentTarget.style.transform = 'translateY(0)'; }}>
+                  <VSCodeIcon />
+                  Setup Guide
+                </button>
+              </Link>
+            </div>
+
+            {/* Setup steps */}
+            <div>
+              <p style={{ fontSize: '12px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--ink-300)', marginBottom: '16px' }}>
+                Setup
+              </p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
+                {[
+                  {
+                    step: '1',
+                    title: 'Start the Orqesta API server',
+                    code: 'npm run server',
+                    note: 'Runs at http://localhost:3001 by default',
+                  },
+                  {
+                    step: '2',
+                    title: 'Install the .vsix file in VS Code',
+                    code: 'code --install-extension orqesta-vscode-0.1.0.vsix',
+                    note: 'Or: Extensions panel → ⋯ → Install from VSIX…',
+                  },
+                  {
+                    step: '3',
+                    title: 'Connect to Flagsmith',
+                    code: 'Cmd/Ctrl+Shift+P → ORQESTA: Connect to Flagsmith',
+                    note: 'Paste your Organisation API token — stored in SecretStorage',
+                  },
+                  {
+                    step: '4',
+                    title: 'Open the ORQESTA panel',
+                    code: 'Click the ORQESTA icon in the Activity Bar',
+                    note: 'Six views: Overview, Feature Flags, Drift, Safety, Readiness…',
+                  },
+                ].map((item) => (
+                  <div key={item.step} style={{
+                    display: 'flex', gap: '16px',
+                    paddingBottom: '20px',
+                    borderLeft: '2px solid var(--sage-pale)',
+                    marginLeft: '10px',
+                    paddingLeft: '20px',
+                    position: 'relative',
+                  }}>
+                    {/* Step dot */}
+                    <div style={{
+                      position: 'absolute', left: '-9px', top: '2px',
+                      width: '16px', height: '16px', borderRadius: '50%',
+                      background: 'var(--sage)', color: 'white',
+                      fontSize: '10px', fontWeight: 700,
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      flexShrink: 0,
+                    }}>{item.step}</div>
+                    <div style={{ paddingLeft: '0' }}>
+                      <p style={{ fontSize: '14px', fontWeight: 500, color: 'var(--ink-900)', margin: '0 0 6px' }}>{item.title}</p>
+                      <code style={{
+                        display: 'block', fontSize: '12px',
+                        background: 'var(--ivory)', border: 'var(--border)',
+                        borderRadius: '6px', padding: '8px 12px',
+                        color: 'var(--ink-700)', fontFamily: '"SF Mono","Fira Code",monospace',
+                        marginBottom: '4px',
+                      }}>{item.code}</code>
+                      <p style={{ fontSize: '12px', color: 'var(--ink-400)', margin: 0, lineHeight: 1.5 }}>{item.note}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Right — feature list */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', paddingTop: '8px' }}>
+            <p style={{ fontSize: '12px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--ink-300)', marginBottom: '8px' }}>
+              What's inside
+            </p>
+            {[
+              { icon: '🏠', title: 'Overview', desc: 'Connection status, org/project/environment summary.' },
+              { icon: '🚩', title: 'Feature Flags', desc: 'Browse and search all Flagsmith flags. Inline copy flag name.' },
+              { icon: '🔍', title: 'Code Intelligence', desc: 'Scans your TS/JS workspace — finds missing, unused, and archived flag references. Yellow squiggles on bad references.' },
+              { icon: '⇄',  title: 'Environment Drift', desc: 'Runs the compare engine. Results grouped by enabled state, value change, MV allocation, missing.' },
+              { icon: '🛡️', title: 'Safety Findings', desc: 'Aggregated issues from all checks in one panel.' },
+              { icon: '🚀', title: 'Release Readiness', desc: 'Consolidated pass/warn/fail per check. READY only when checks actually pass.' },
+              { icon: '🔄', title: 'Safe Sync Review', desc: 'Generates a sync plan, shows all ops, selective approval, dry-run before any write.' },
+            ].map((item) => (
+              <div key={item.title} style={{
+                display: 'flex',
+                gap: '12px',
+                padding: '12px 16px',
+                background: 'var(--ivory)',
+                borderRadius: 'var(--radius-md)',
+                border: 'var(--border)',
+              }}>
+                <span style={{ fontSize: '18px', flexShrink: 0, marginTop: '1px' }}>{item.icon}</span>
+                <div>
+                  <p style={{ fontSize: '13px', fontWeight: 500, color: 'var(--ink-900)', margin: '0 0 2px' }}>{item.title}</p>
+                  <p style={{ fontSize: '12px', color: 'var(--ink-500)', margin: 0, lineHeight: 1.5 }}>{item.desc}</p>
+                </div>
+              </div>
+            ))}
+
+            {/* Config note */}
+            <div style={{
+              marginTop: '8px', padding: '14px 16px',
+              background: '#EEF4FF', border: '1px solid #C7D9F8',
+              borderRadius: 'var(--radius-md)', fontSize: '12px', color: '#1565C0', lineHeight: 1.6,
+            }}>
+              <strong>Custom server URL:</strong> Settings → ORQESTA → Server URL<br />
+              Default: <code style={{ background: 'rgba(0,0,0,0.06)', padding: '1px 5px', borderRadius: '3px' }}>http://localhost:3001</code>
+            </div>
+          </div>
+
         </div>
       </div>
     </section>
@@ -446,6 +652,8 @@ function Architecture() {
     Sync["<b>Sync Engine</b><br/><span style='font-size:13px;opacity:0.65'>planner + executor</span>"]
     Forensics["<b>Forensics</b><br/><span style='font-size:13px;opacity:0.65'>audit + change_details</span>"]
     Policy["<b>Policy Engine</b><br/><span style='font-size:13px;opacity:0.65'>5 rules + loader</span>"]
+    Audience["<b>Audience Guard</b><br/><span style='font-size:13px;opacity:0.65'>allocations + identity</span>"]
+    MCP["<b>MCP Server</b><br/><span style='font-size:13px;opacity:0.65'>AI client tools</span>"]
     
     API["<b>Flagsmith API</b><br/><span style='font-size:13px;opacity:0.65'>Management API client</span>"]
     
@@ -453,17 +661,24 @@ function Architecture() {
     CLI --> Sync
     CLI --> Forensics
     CLI --> Policy
+    CLI --> Audience
+    MCP --> Drift
+    MCP --> Policy
+    MCP --> Audience
     
     Drift --> API
     Sync --> API
     Forensics --> API
     Policy --> API
+    Audience --> API
     
     style CLI fill:#1A1916,stroke:#1A1916,color:#fff,stroke-width:2px,padding:20px
     style Drift fill:#E8F3E3,stroke:#6B9E78,color:#1A1916,stroke-width:2px,padding:20px
     style Sync fill:#E8F3E3,stroke:#6B9E78,color:#1A1916,stroke-width:2px,padding:20px
     style Forensics fill:#E8F3E3,stroke:#6B9E78,color:#1A1916,stroke-width:2px,padding:20px
     style Policy fill:#F5F0E6,stroke:#7A6B4A,color:#1A1916,stroke-width:2px,padding:20px
+    style Audience fill:#E8F3E3,stroke:#6B9E78,color:#1A1916,stroke-width:2px,padding:20px
+    style MCP fill:#EDE7F6,stroke:#6B5B95,color:#1A1916,stroke-width:2px,padding:20px
     style API fill:#F7F5F2,stroke:#999,color:#1A1916,stroke-width:2px,padding:20px`}
           </div>
         </div>
@@ -604,7 +819,7 @@ function FAQ() {
   const faqs = [
     {
       q: 'What is Orqesta?',
-      a: 'Orqesta is an open-source CLI and web dashboard that extends Flagsmith with drift detection, selective sync, audit forensics, and policy enforcement.',
+      a: 'Orqesta is an open-source CLI and web dashboard that extends Flagsmith with drift detection, selective sync, audit forensics, policy enforcement, audience guard, and an MCP server for AI clients.',
     },
     {
       q: 'Does it work with self-hosted Flagsmith?',
@@ -613,6 +828,10 @@ function FAQ() {
     {
       q: 'What is stale-plan protection?',
       a: 'When you generate a sync plan, Orqesta snapshots the target environment state. Before applying, it re-checks for concurrent changes. If another user modified the target in the meantime, those operations are skipped — no silent overwrites.',
+    },
+    {
+      q: 'What is Audience Guard?',
+      a: 'Audience Guard detects when multivariate flag changes could affect user exposure. It compares allocation percentages between environments and can evaluate synthetic identities to catch enablement regressions before deployment.',
     },
     {
       q: 'Can I use Orqesta in CI/CD pipelines?',
@@ -624,7 +843,7 @@ function FAQ() {
     },
     {
       q: 'What is the MCP bundle?',
-      a: 'The MCP (Model Context Protocol) bundle lets you connect AI clients like Claude Desktop, Cursor, Kiro, or VS Code directly to Orqesta. Your AI agent can then compare environments, run policy checks, and inspect audit logs as part of a conversation.',
+      a: 'The MCP (Model Context Protocol) bundle lets you connect AI clients like Claude Desktop, Cursor, Kiro, or VS Code directly to Orqesta. Your AI agent can then compare environments, run policy checks, run audience guard checks, and inspect audit logs as part of a conversation.',
     },
   ];
 
@@ -721,6 +940,7 @@ function Footer() {
       heading: 'Product',
       links: [
         { label: 'Dashboard', href: '/app' },
+        { label: 'VS Code Extension', href: '/vscode' },
         { label: 'CLI Reference', href: '/cli' },
         { label: 'MCP Bundle', href: '/mcp' },
         { label: 'Documentation', href: '/docs' },
@@ -734,6 +954,8 @@ function Footer() {
         { label: 'Selective Sync', href: '/#features' },
         { label: 'Configuration Forensics', href: '/#features' },
         { label: 'Policy Linting', href: '/#features' },
+        { label: 'Audience Guard', href: '/#features' },
+        { label: 'MCP Server', href: '/mcp' },
       ],
     },
     {
@@ -865,6 +1087,7 @@ export default function Landing() {
       <TokenStrip />
       <Hero />
       <Features />
+      <VSCodeExtensionSection />
       <SafetySection />
       <Architecture />
       <Install />
