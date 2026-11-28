@@ -1,25 +1,29 @@
 {
   "version": 2,
-  "buildCommand": "npm install && npm run build && cd web && npm install && npm run build",
-  "outputDirectory": "web/dist",
   "builds": [
     {
-      "src": "dist/server/index.js",
-      "use": "@vercel/node"
+      "src": "api/index.ts",
+      "use": "@vercel/node",
+      "config": {
+        "includeFiles": ["server/**", "src/**", "dist/**"]
+      }
     },
     {
-      "src": "web/dist/**",
-      "use": "@vercel/static"
+      "src": "web/package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "dist"
+      }
     }
   ],
   "routes": [
     {
       "src": "/api/(.*)",
-      "dest": "/dist/server/index.js"
+      "dest": "/api/index.ts"
     },
     {
       "src": "/(.*)",
-      "dest": "/web/dist/$1"
+      "dest": "/web/$1"
     }
   ]
 }
