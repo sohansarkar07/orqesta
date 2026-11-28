@@ -580,7 +580,96 @@ Supported regression types: `ENABLEMENT_REGRESSION`, `ENABLEMENT_CHANGE`, `VARIA
 
 ---
 
+## 💻 VS Code Extension
+
+Orqesta ships a native VS Code extension that brings all its tools directly into your editor — no terminal required.
+
+```
+code --install-extension packages/vscode-extension/orqesta-vscode-0.1.0.vsix
+```
+
+### Activity Bar — 6 Panels
+
+| Panel | What it shows |
+|---|---|
+| 🏠 **Overview** | Connection status, org name, project, environment summary |
+| 🚩 **Feature Flags** | Live Flagsmith flag browser — search and copy flag names |
+| 🔍 **Code Intelligence** | Scans TS/JS workspace — yellow squiggles on missing/archived flag references |
+| ⇄ **Environment Drift** | Runs the compare engine — results grouped by category |
+| 🛡️ **Safety Findings** | Aggregated issues from all checks in one panel |
+| 🚀 **Release Readiness** | Consolidated pass/warn/fail — READY only when checks actually pass |
+
+### Code Intelligence
+
+The extension scans your TypeScript and JavaScript workspace for Flagsmith SDK usage patterns:
+
+```ts
+flagsmith.isFeatureEnabled('checkout_redesign')  // ← squiggle if flag doesn't exist
+flagsmith.getValue('hero_text')                   // ← squiggle if flag is archived
+```
+
+Detects:
+- **Missing flags** — referenced in code but not in Flagsmith
+- **Unused flags** — in Flagsmith but not referenced in code
+- **Archived flags** — code still references a flag marked archived in Flagsmith
+
+### Commands
+
+| Command | Description |
+|---|---|
+| `ORQESTA: Connect to Flagsmith` | Set Organisation API token (stored in SecretStorage) |
+| `ORQESTA: Refresh Feature Flags` | Reload flags from Flagsmith |
+| `ORQESTA: Scan Workspace` | Scan for flag references in your code |
+| `ORQESTA: Compare Environments` | Run environment drift detection |
+| `ORQESTA: Run Audience Guard` | Check MV allocation shifts |
+| `ORQESTA: Evaluate Identities` | Identity-level regression evaluation |
+| `ORQESTA: Run Policy Check` | Governance policy rules |
+| `ORQESTA: Review Sync Plan` | Generate and selectively apply a sync plan |
+| `ORQESTA: Open Dashboard` | Open Orqesta web dashboard in browser |
+
+### Setup
+
+**Prerequisites:** Orqesta API server must be running (`npm run server` or Docker).
+
+```bash
+# Step 1 — Start the API server
+npm run server         # http://localhost:3001
+
+# Step 2 — Install the extension
+code --install-extension packages/vscode-extension/orqesta-vscode-0.1.0.vsix
+
+# Step 3 — Reload VS Code, then connect
+# Ctrl+Shift+P → ORQESTA: Connect to Flagsmith → paste your Org API token
+
+# Step 4 — Click the ORQESTA icon in the Activity Bar
+```
+
+**Custom server URL** (e.g. Render deployment):
+```
+Settings → search "orqesta" → Server URL → https://orqesta.onrender.com
+```
+
+### Configuration
+
+| Setting | Default | Description |
+|---|---|---|
+| `orqesta.serverUrl` | `http://localhost:3001` | Orqesta API server URL |
+| `orqesta.autoScan` | `true` | Auto-scan workspace on file save |
+| `orqesta.scanInclude` | `["**/*.ts","**/*.tsx","**/*.js","**/*.jsx"]` | Files to scan |
+| `orqesta.defaultProject` | — | Default Flagsmith project ID |
+| `orqesta.defaultSourceEnv` | — | Default source environment |
+| `orqesta.defaultTargetEnv` | — | Default target environment |
+
+### Security
+
+- API tokens stored in **VS Code SecretStorage only** — never in `settings.json` or logs
+- All Flagsmith communication goes through the **Orqesta API server** — the extension never talks to Flagsmith directly
+- Source code is scanned **locally** — never sent to any external service
+
+---
+
 ## CLI Reference
+
 
 ```
 orqesta doctor                                # health check
