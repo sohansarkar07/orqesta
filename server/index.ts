@@ -69,7 +69,7 @@ if (NODE_ENV === 'production') {
   app.use(express.static(webDistPath));
 
   // Catch-all: serve React SPA for any non-API route
-  app.get('*', (_req, res) => {
+  app.get('*path', (_req, res) => {
     res.sendFile(path.join(webDistPath, 'index.html'));
   });
 } else {
