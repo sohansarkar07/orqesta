@@ -136,7 +136,7 @@ jobs:
           cache-dependency-path: packages/vscode-extension/package-lock.json
 
       - name: Install extension dependencies
-        run: npm ci
+        run: npm install
         working-directory: packages/vscode-extension
 
       - name: Type check extension
@@ -148,11 +148,11 @@ jobs:
         working-directory: packages/vscode-extension
 
       - name: Bundle with esbuild
-        run: node_modules/.bin/esbuild src/extension.ts --bundle --outfile=out/src/extension.js --external:vscode --platform=node --format=cjs
+        run: npx esbuild src/extension.ts --bundle --outfile=out/src/extension.js --external:vscode --platform=node --format=cjs
         working-directory: packages/vscode-extension
 
       - name: Package .vsix
-        run: node_modules/.bin/vsce package
+        run: npx vsce package --no-dependencies
         working-directory: packages/vscode-extension
 
       - name: Upload .vsix artifact
