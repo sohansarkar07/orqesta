@@ -20,6 +20,8 @@
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white)
 ![React](https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black)
+![VS Code](https://img.shields.io/badge/VS%20Code%20Extension-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white)
+![MCP](https://img.shields.io/badge/MCP%20Server-8B5CF6?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
 ![Tests](https://img.shields.io/badge/Tests-112%20passing-brightgreen?style=flat-square)
 
@@ -27,14 +29,87 @@
 
 ---
 
-**Orqesta is an open-source CLI + web dashboard built on top of [Flagsmith](https://flagsmith.com).** It answers the questions teams face when managing feature flags across multiple environments:
+## 🔴 Problem Statement
 
-- **What is different between my environments?** — Compare any two environments and get a readable, categorised drift report.
-- **What changed, who changed it, and what did it look like before?** — Inspect structured audit history with before/after field values.
-- **Does our configuration meet our standards?** — Run policy checks in CI and catch violations before they reach production.
-- **Did my sync accidentally shift user exposure?** — Audience Regression Guard catches multivariate allocation shifts and identity-level evaluation regressions.
+Feature flag teams using Flagsmith across multiple environments face silent, compounding risks every day:
 
-Built for [Toggle Wars Hackathon — Track 03: Build on Open Source Flagsmith](https://www.wemakedevs.org/hackathons/flagsmith).
+```
+THE FLAGSMITH DRIFT CRISIS — BY THE NUMBERS
+
+• Staging and Production flags silently diverge — with no alert, no diff, no audit
+• "Who enabled this in Production?" takes 30+ minutes to answer manually
+• Archived flags stay enabled — serving users with ghost configurations
+• Multivariate allocations shift between environments — user exposure changes undetected
+• No naming conventions enforced — flag names become inconsistent overnight
+• CI pipelines have no gate for flag policy violations
+```
+
+**Core Pain Points:**
+
+1. 🔀 **Drift is invisible** — Flagsmith has no native environment comparison. Teams discover divergence only when Production breaks.
+
+2. 🔍 **Forensics are manual** — The audit log exists but has no field-level before/after diffing. Finding who changed what takes too long.
+
+3. 🚫 **No policy enforcement** — Nothing stops a developer from naming flags incorrectly, shipping without descriptions, or leaving archived flags enabled.
+
+4. ⚠️ **Sync is dangerous** — Blindly copying flags from Staging to Production can silently overwrite concurrent changes made by another engineer.
+
+5. 👥 **User exposure is untracked** — Multivariate allocation shifts between environments change what percentage of users sees each variant — with no warning.
+
+---
+
+## 🟢 What Is Orqesta?
+
+**Orqesta** is an open-source configuration safety layer built on top of [Flagsmith](https://flagsmith.com). It bridges the gap between raw feature flag management and the safety, governance, and observability that production teams actually need.
+
+Unlike the Flagsmith dashboard alone, Orqesta is a **complete configuration safety ecosystem**:
+
+| Capability | Description |
+|---|---|
+| 🔀 **Environment Compare** | Field-level diff between any two environments — enabled state, values, MV allocations |
+| 🔄 **Selective Sync** | Typed plan with dry-run, selective apply, and stale-plan protection against concurrent overwrites |
+| 🔍 **Configuration Forensics** | Structured audit history with before/after field values, actor, timestamp, and change type |
+| 📋 **Policy Engine** | 5 built-in YAML rules — naming, descriptions, archived flags, MV allocations, parity — with CI exit codes |
+| 👥 **Audience Guard** | Detects multivariate allocation shifts and identity-level evaluation regressions before deployment |
+| 🤖 **MCP Server** | AI clients (Claude, Cursor, Kiro) can run comparisons and policy checks in a conversation |
+| 🖥️ **VS Code Extension** | 6 sidebar panels — live flags, code intelligence, drift view, safety findings, release readiness |
+
+> Give it two environments — and within seconds it tells you: *what's different, who changed it, whether it violates your policy, and whether any users would lose access.*
+
+---
+
+## 🟢 The Solution — Orqesta
+
+Orqesta solves each problem with a targeted, production-ready solution:
+
+| Problem | Orqesta's Solution |
+|---|---|
+| Silent drift | `orqesta compare` — categorised field-level diff, exits 1 if drift found |
+| Dangerous sync | Stale-plan protection — snapshots target state, skips ops if concurrent change detected |
+| No forensics | `orqesta inspect` — structured before/after audit with actor and timestamp |
+| No policy enforcement | `orqesta lint` — 5 YAML rules, CI-safe exit codes, blocks deployments on violations |
+| User exposure shifts | `orqesta guard` — MV allocation diff, critical if shift ≥10pp |
+| No IDE integration | VS Code extension — inline squiggles on broken flag references, 6 sidebar panels |
+| No AI integration | MCP server — `compare_environments`, `run_policy_check` as AI agent tools |
+
+**The Orqesta Difference:**
+
+```
+Traditional Flagsmith workflow:        Orqesta workflow:
+
+Flagsmith Dashboard                    orqesta compare Dev Production
+→ manually check each flag        →    → typed drift report in seconds
+→ copy values by hand             →    orqesta plan Dev Production
+→ hope nothing was missed         →    → review plan, dry-run, selective apply
+→ discover drift during incident  →    → stale-plan check before every write
+→ dig through audit log manually  →    orqesta inspect checkout_redesign
+→ no policy, no CI gate           →    orqesta lint Production --policy ./rules.yml
+
+REACTIVE                               PROACTIVE
+```
+
+---
+
 
 ---
 
