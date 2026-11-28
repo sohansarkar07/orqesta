@@ -1,8 +1,33 @@
 # Orqesta
 
-**Flagsmith configuration safety, environment drift detection, change forensics, policy enforcement, and audience regression guard.**
+<div align="center">
 
-Orqesta is an open-source CLI + web dashboard built on top of [Flagsmith](https://flagsmith.com). It answers the questions teams face when managing feature flags across multiple environments:
+<img src="web/public/orqesta-logo.jpg" alt="Orqesta" width="80" style="border-radius:12px"/>
+
+### Configuration Safety for Flagsmith
+
+*Detect drift. Sync safely. Enforce policy. Ship with confidence.*
+
+🌐 **Live App:** [orqesta.onrender.com](https://orqesta.onrender.com)
+
+[![Demo Video](https://img.shields.io/badge/▶%20DEMO%20VIDEO-red?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/vXoIKF1MvlU?si=Rv6_Lz7esBsuwP_5)
+[![Live App](https://img.shields.io/badge/🌐%20LIVE%20APP-0066FF?style=for-the-badge)](https://orqesta.onrender.com)
+[![Follow on X](https://img.shields.io/badge/𝕏%20FOLLOW-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/orqesta_flag)
+[![GitHub](https://img.shields.io/badge/GITHUB-1A1916?style=for-the-badge&logo=github&logoColor=white)](https://github.com/sohansarkar07/orqesta)
+
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Flagsmith](https://img.shields.io/badge/Flagsmith-6B9E78?style=flat-square)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white)
+![React](https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black)
+![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
+![Tests](https://img.shields.io/badge/Tests-112%20passing-brightgreen?style=flat-square)
+
+</div>
+
+---
+
+**Orqesta is an open-source CLI + web dashboard built on top of [Flagsmith](https://flagsmith.com).** It answers the questions teams face when managing feature flags across multiple environments:
 
 - **What is different between my environments?** — Compare any two environments and get a readable, categorised drift report.
 - **What changed, who changed it, and what did it look like before?** — Inspect structured audit history with before/after field values.
