@@ -113,7 +113,293 @@ REACTIVE                               PROACTIVE
 
 ---
 
+## 🏗️ System Architecture
+
+### 1. High-Level System Overview
+
+```mermaid
+graph TB
+    subgraph Clients["Client Interfaces"]
+        CLI["🖥️ CLI<br/>11 commands"]
+        WEB["🌐 Web Dashboard<br/>React SPA"]
+        VSC["💻 VS Code Extension<br/>6 sidebar panels"]
+        MCP["🤖 MCP Server<br/>AI agent tools"]
+    end
+
+    subgraph Core["Orqesta Core — Express API :3001"]
+        SETTINGS["/api/settings"]
+        COMPARE["/api/compare"]
+        SYNC["/api/sync"]
+        FORENSICS["/api/forensics"]
+        POLICY["/api/policy"]
+        AUDIENCE["/api/audience"]
+        EVAL["/api/audience/eval"]
+        ENV["/api/environments"]
+    end
+
+    subgraph Engines["Core Engines — TypeScript Modules"]
+        DRIFT["Drift Engine<br/>comparator + normaliser"]
+        PLANNER["Sync Engine<br/>planner + executor"]
+        FORENSICS_E["Forensics Engine<br/>audit + change_details"]
+        POLICY_E["Policy Engine<br/>5 rules + YAML loader"]
+        AUDIENCE_E["Audience Guard<br/>allocations + identity eval"]
+    end
+
+    subgraph Flagsmith["Flagsmith — Management API"]
+        FS_CLOUD["☁️ Flagsmith Cloud<br/>api.flagsmith.com"]
+        FS_SELF["🐳 Self-hosted Flagsmith<br/>localhost:8000"]
+    end
+
+    CLI --> Core
+    WEB --> Core
+    VSC --> Core
+    MCP --> Core
+
+    COMPARE --> DRIFT
+    SYNC --> PLANNER
+    FORENSICS --> FORENSICS_E
+    POLICY --> POLICY_E
+    AUDIENCE --> AUDIENCE_E
+    EVAL --> AUDIENCE_E
+
+    DRIFT --> Flagsmith
+    PLANNER --> Flagsmith
+    FORENSICS_E --> Flagsmith
+    POLICY_E --> Flagsmith
+    AUDIENCE_E --> Flagsmith
+
+    style Clients fill:#1A1916,stroke:#6B9E78,color:#fff
+    style Core fill:#1E3A2A,stroke:#6B9E78,color:#fff
+    style Engines fill:#2D5F3F,stroke:#A8C49A,color:#fff
+    style Flagsmith fill:#F5F0E6,stroke:#7A6B4A,color:#1A1916
+```
+
+---
+
+### 2. Docker Compose Infrastructure
+
+```mermaid
+graph LR
+    subgraph Docker["docker compose up -d"]
+        subgraph Network["orqesta-network (bridge)"]
+            PG["🐘 postgres:14-alpine<br/>:5432<br/>flagsmith DB"]
+            FS["🚩 flagsmith/flagsmith:latest<br/>:8000<br/>Self-hosted Flagsmith"]
+            OQ["⚙️ orqesta (built)<br/>:3001<br/>API + React frontend"]
+        end
+    end
+
+    BROWSER["🌐 Browser"] -->|localhost:8000| FS
+    BROWSER -->|localhost:3001| OQ
+    FS -->|DATABASE_URL| PG
+    OQ -->|http://flagsmith:8000/api/v1| FS
+
+    style Docker fill:#1A2634,stroke:#2496ED,color:#fff
+    style Network fill:#1E2D3D,stroke:#2496ED,color:#fff
+    style PG fill:#336791,stroke:#336791,color:#fff
+    style FS fill:#2D5F3F,stroke:#6B9E78,color:#fff
+    style OQ fill:#1A1916,stroke:#A8C49A,color:#fff
+```
+
+---
+
+### 3. Drift Detection Pipeline
+
+```mermaid
+sequenceDiagram
+    participant U as User / CI
+    participant API as Orqesta API
+    participant DC as DriftComparator
+    participant FS as Flagsmith API
+
+    U->>API: POST /api/compare {source, target, projectId}
+    API->>FS: GET /environments/{srcKey}/featurestates/
+    FS-->>API: source feature states []
+    API->>FS: GET /environments/{tgtKey}/featurestates/
+    FS-->>API: target feature states []
+    API->>DC: compare(sourceStates, targetStates)
+    DC->>DC: normalise enabled_state
+    DC->>DC: normalise value_change
+    DC->>DC: normalise multivariate_allocation
+    DC->>DC: detect missing_in_target
+    DC->>DC: detect missing_in_source
+    DC-->>API: DriftReport {drifts[], summary}
+    API-->>U: drift report (exits 1 if drift found)
+```
+
+---
+
+### 4. Sync Pipeline with Stale-Plan Protection
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant API as Orqesta API
+    participant P as SyncPlanner
+    participant E as SyncExecutor
+    participant FS as Flagsmith API
+
+    U->>API: POST /api/sync/plan {source, target}
+    API->>FS: fetch source + target states
+    FS-->>API: states
+    API->>P: generatePlan(drift)
+    P-->>API: SyncPlan {operations[], targetSnapshot}
+    API-->>U: plan (stored server-side)
+
+    Note over API: Plan + snapshot held in memory
+
+    U->>API: POST /api/sync/apply {selectedOps[]}
+    API->>FS: re-fetch target states
+    FS-->>API: current target states
+    API->>API: compare with targetSnapshot
+    
+    alt Target unchanged
+        API->>E: execute selected operations
+        E->>FS: PATCH /featurestates/{id}/ (per op)
+        FS-->>E: updated
+        E-->>API: results[]
+        API-->>U: ✅ apply summary
+    else Target changed since plan
+        API-->>U: ⚠️ stale ops skipped — re-run plan
+    end
+```
+
+---
+
+### 5. Policy Engine Pipeline
+
+```mermaid
+flowchart TD
+    START([orqesta lint Production]) --> LOAD[Load policy YAML]
+    LOAD --> FETCH[Fetch all feature states\nfrom Flagsmith API]
+    FETCH --> RULES
+
+    subgraph RULES["Run 5 Built-in Rules"]
+        R1["naming_convention\nRegex match on flag names"]
+        R2["require_description\nFlags must have descriptions"]
+        R3["no_archived_flags_enabled\nArchived flags cannot be enabled"]
+        R4["multivariate_allocations_sum\nMV % must sum to 100"]
+        R5["environment_parity\nSource flags must exist in target"]
+    end
+
+    RULES --> COLLECT[Collect violations]
+    COLLECT --> SCORE[Calculate compliance score]
+    SCORE --> CHECK{Any errors?}
+    CHECK -->|Yes| FAIL["❌ Exit code 1\nCI build fails"]
+    CHECK -->|No warnings| PASS["✅ Exit code 0\nCI build passes"]
+    CHECK -->|Warnings only| WARN["⚠️ Exit code 0\nWarnings shown"]
+
+    style RULES fill:#2D3748,stroke:#6B9E78,color:#fff
+    style FAIL fill:#742A2A,stroke:#FC8181,color:#fff
+    style PASS fill:#1A3A2A,stroke:#6B9E78,color:#fff
+    style WARN fill:#3D3010,stroke:#D69E2E,color:#fff
+```
+
+---
+
+### 6. VS Code Extension Architecture
+
+```mermaid
+graph TB
+    subgraph VSCode["VS Code Extension"]
+        ACT["Activity Bar\nORQESTA icon"]
+        subgraph Panels["6 Sidebar Panels"]
+            OV["🏠 Overview"]
+            FF["🚩 Feature Flags"]
+            CI["🔍 Code Intelligence"]
+            DR["⇄ Environment Drift"]
+            SF["🛡️ Safety Findings"]
+            RR["🚀 Release Readiness"]
+        end
+        SS["SecretStorage\n(API token — never in settings.json)"]
+        SCAN["FlagScanner\nworkspace TS/JS scan"]
+        DIAG["DiagnosticsProvider\nyellow squiggles"]
+    end
+
+    subgraph API["Orqesta API Server"]
+        EP["/api/* endpoints"]
+    end
+
+    subgraph FS["Flagsmith"]
+        FSAPI["Management API"]
+    end
+
+    ACT --> Panels
+    FF --> EP
+    DR --> EP
+    SF --> EP
+    RR --> EP
+    CI --> SCAN
+    SCAN --> DIAG
+    SS -->|token| EP
+    EP --> FSAPI
+
+    style VSCode fill:#1A1A2E,stroke:#007ACC,color:#fff
+    style Panels fill:#16213E,stroke:#007ACC,color:#fff
+    style API fill:#1E3A2A,stroke:#6B9E78,color:#fff
+    style FS fill:#F5F0E6,stroke:#7A6B4A,color:#1A1916
+```
+
+---
+
+### 7. MCP Server Architecture
+
+```mermaid
+graph LR
+    subgraph AI["AI Clients"]
+        CLAUDE["Claude Desktop"]
+        CURSOR["Cursor"]
+        KIRO["Kiro IDE"]
+        VSCODE_AI["VS Code Copilot"]
+    end
+
+    subgraph MCP["MCP Server\ndist/src/mcp/server.js"]
+        T1["get_environments"]
+        T2["compare_environments"]
+        T3["run_policy_check"]
+        T4["run_audience_guard"]
+        T5["eval_identities"]
+    end
+
+    subgraph API["Orqesta API :3001"]
+        EP["/api/* endpoints"]
+    end
+
+    AI -->|stdio / MCP protocol| MCP
+    T1 --> EP
+    T2 --> EP
+    T3 --> EP
+    T4 --> EP
+    T5 --> EP
+
+    style AI fill:#1A1916,stroke:#8B5CF6,color:#fff
+    style MCP fill:#2D1F4E,stroke:#8B5CF6,color:#fff
+    style API fill:#1E3A2A,stroke:#6B9E78,color:#fff
+```
+
+---
+
+### 8. CI/CD Integration Pipeline
+
+```mermaid
+flowchart LR
+    PR["👨‍💻 Developer\nopens PR"] --> GH["GitHub Actions\nworkflow runs"]
+    GH --> LINT["orqesta lint Production\n--policy ./rules.yml"]
+    LINT --> CHECK{Exit code?}
+    CHECK -->|0 — no errors| PASS["✅ Check passes\nPR can merge"]
+    CHECK -->|1 — violations| BLOCK["❌ Check fails\nPR blocked"]
+    BLOCK --> FIX["Developer fixes\nflag configuration"]
+    FIX --> PR
+
+    style PR fill:#1A1916,stroke:#6B9E78,color:#fff
+    style GH fill:#24292E,stroke:#6B9E78,color:#fff
+    style PASS fill:#1A3A2A,stroke:#6B9E78,color:#fff
+    style BLOCK fill:#742A2A,stroke:#FC8181,color:#fff
+```
+
+---
+
 ## Quick Start
+
 
 ### Option A — npm (global install)
 
